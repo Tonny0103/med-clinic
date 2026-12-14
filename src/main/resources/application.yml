@@ -34,9 +34,7 @@ server:
         secure: ${COOKIE_SECURE:false}
 clinic:
   zone: ${CLINIC_ZONE:America/Cuiaba}
-  reception-password: ${RECEPTION_PASSWORD:}
   manager-password: ${MANAGER_PASSWORD:}
-  doctor-password: ${DOCTOR_PASSWORD:}
   files: ${CLINIC_FILES:./data/files}
   clam-host: ${CLAM_HOST:localhost}
   clam-port: ${CLAM_PORT:3310}

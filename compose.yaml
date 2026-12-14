@@ -43,9 +43,15 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/medclinic
       DB_USER: medclinic
       DB_PASSWORD: ${DB_PASSWORD:?Gere .env}
-      RECEPTION_PASSWORD: ${RECEPTION_PASSWORD:?Gere .env}
       MANAGER_PASSWORD: ${MANAGER_PASSWORD:?Gere .env}
-      DOCTOR_PASSWORD: ${DOCTOR_PASSWORD:?Gere .env}
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_AUTH: ${MAIL_AUTH:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-convites@med-clinic.local}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       CLINIC_ZONE: ${CLINIC_ZONE:-America/Cuiaba}
       CLINIC_FILES: /app/data/files
       CLAM_HOST: clamav

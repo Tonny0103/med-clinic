@@ -4,8 +4,8 @@ Este roteiro descreve a validação a executar **após a implementação**. Use 
 
 ## Preparação
 
-1. Configure JDK 21 e os segredos locais ignorados pelo Git. Para exercitar convites, configure SMTP de captura, remetente e URL base acessível ao navegador. O planejamento prevê um serviço local de captura em override do Compose; não substitua o envio por exibição do link ao gerente.
-2. Inicie a aplicação e o banco com `docker compose -f compose.yaml -f compose.mail-test.yaml up -d --build` quando o override de teste existir. Confirme a caixa de captura e abra a aplicação.
+1. Configure JDK 21 e os segredos locais ignorados pelo Git. Para convites locais, use o Mailpit em `compose.mail-test.yaml`, com remetente e `PUBLIC_URL` acessível ao navegador. O link só aparece na caixa de captura, não na tela do gerente.
+2. Inicie com `docker compose -f compose.yaml -f compose.mail-test.yaml up -d --build`. Abra a aplicação em `http://localhost:8080` e a caixa de captura em `http://localhost:8025`.
 3. Execute `./mvnw test` e `./mvnw verify spotless:check` no Linux, ou `.\mvnw.cmd test` e `.\mvnw.cmd verify spotless:check` no Windows. Registre o resultado real, sem presumir aprovação.
 
 ## Fluxos essenciais
@@ -18,6 +18,8 @@ Este roteiro descreve a validação a executar **após a implementação**. Use 
 6. Com o profissional conectado em outro navegador, inative-o como gerente. A próxima ação do profissional deve ser recusada. A ficha e os eventos devem permanecer. Reative-o e confirme retorno pelo mesmo cadastro.
 7. Troque o e-mail de um profissional. O endereço antigo e a sessão anterior devem perder acesso; um novo convite deve chegar ao novo endereço. Use o link duas vezes: só a primeira definição de senha deve funcionar.
 8. Interrompa o SMTP de captura e reenvie convite para um profissional fictício. A ficha deve mostrar falha ou pendência sem afirmar entrega; restaure SMTP, reenvie e conclua a ativação.
+
+Se o profissional esquecer a senha, o gerente pode reenviar um novo convite de acesso. O convite anterior deixa de valer; o gerente não define nem consulta a senha.
 
 ## Conferência final
 

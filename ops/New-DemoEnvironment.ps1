@@ -15,9 +15,7 @@ function New-DemoSecret {
 }
 $lines = @(
     "DB_PASSWORD=$(New-DemoSecret)"
-    "RECEPTION_PASSWORD=$(New-DemoSecret)"
     "MANAGER_PASSWORD=$(New-DemoSecret)"
-    "DOCTOR_PASSWORD=$(New-DemoSecret)"
     'CLINIC_ZONE=America/Cuiaba'
     'SPRING_PROFILES_ACTIVE=demo'
     'APP_DOMAIN='

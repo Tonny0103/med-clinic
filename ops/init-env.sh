@@ -8,9 +8,7 @@ fi
 umask 077
 cat > .env <<EOF
 DB_PASSWORD=$(openssl rand -hex 24)
-RECEPTION_PASSWORD=$(openssl rand -hex 24)
 MANAGER_PASSWORD=$(openssl rand -hex 24)
-DOCTOR_PASSWORD=$(openssl rand -hex 24)
 CLINIC_ZONE=America/Cuiaba
 SPRING_PROFILES_ACTIVE=demo
 APP_DOMAIN=

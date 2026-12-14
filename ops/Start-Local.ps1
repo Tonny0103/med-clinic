@@ -4,7 +4,7 @@ $projectRoot = Split-Path -Parent $PSScriptRoot
 & (Join-Path $PSScriptRoot 'New-DemoEnvironment.ps1')
 foreach ($line in Get-Content -LiteralPath (Join-Path $projectRoot '.env')) {
     $pair = $line.Split('=', 2)
-    if ($pair.Count -eq 2 -and $pair[0] -in @('RECEPTION_PASSWORD', 'MANAGER_PASSWORD', 'DOCTOR_PASSWORD', 'CLINIC_ZONE')) {
+    if ($pair.Count -eq 2 -and $pair[0] -in @('MANAGER_PASSWORD', 'CLINIC_ZONE', 'MAIL_HOST', 'MAIL_PORT', 'MAIL_USER', 'MAIL_PASSWORD', 'MAIL_AUTH', 'MAIL_STARTTLS', 'MAIL_FROM', 'PUBLIC_URL')) {
         [Environment]::SetEnvironmentVariable($pair[0], $pair[1], 'Process')
     }
 }

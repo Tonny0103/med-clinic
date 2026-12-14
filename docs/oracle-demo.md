@@ -12,7 +12,7 @@ Em 2026-10-24, a [Oracle documenta](https://docs.oracle.com/en-us/iaas/Content/F
 4. Verifique `docker compose ps`. O app depende do PostgreSQL pronto; uploads são recusados enquanto o scanner não estiver saudável.
 5. Para apresentar por túnel: `ssh -L 8080:localhost:8080 usuario@IP_DA_VM`, abrindo http://localhost:8080 no computador da apresentação. Só SSH precisa estar acessível.
 6. Para URL pública, aponte um domínio para a VM, preencha APP_DOMAIN em .env, permita portas 80/443 e execute `docker compose -f compose.yaml -f compose.public.yaml up -d --build`. O Caddy fornece HTTPS e o app usa cookie Secure. Restrinja SSH ao seu IP. Banco e scanner não publicam portas.
-7. Entre como recepcao, gerente ou medico; consulte as senhas no .env local. O perfil demo cria 24 pacientes fictícios somente em banco vazio.
+7. Entre como gerente usando a senha do .env local. Cadastre médicos e secretários fictícios e confirme os convites por SMTP configurado. O perfil demo cria 24 pacientes fictícios somente em banco vazio.
 
 O [ClamAV recomenda 3–4 GiB](https://docs.clamav.net/manual/Installing/Docker.html) para inspeção; por isso a VM sugerida usa 8 GB. A variante Debian do scanner foi escolhida por oferecer ARM64. As imagens PostgreSQL/Java também oferecem essa arquitetura. O [Caddy usa HTTPS automático](https://caddyserver.com/docs/automatic-https) quando DNS e portas estão corretos. A publicação com domínio depende desses recursos externos.
 
