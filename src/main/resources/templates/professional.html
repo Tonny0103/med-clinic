@@ -4,6 +4,6 @@
 <a href="/profissionais">← Profissionais</a><h1 th:text="${p.name}"></h1><section class="card"><h2>Cadastro</h2><dl>
 <dt>CPF</dt><dd th:text="${p.cpf}"></dd><dt>E-mail de acesso</dt><dd th:text="${p.email}"></dd><dt>Telefone</dt><dd th:text="${p.phone.isBlank() ? 'Não informado' : p.phone}"></dd><dt>Perfil</dt><dd th:text="${p.role == 'MEDICO' ? 'Médico' : 'Secretário'}"></dd><dt>Situação</dt><dd th:text="${p.status}"></dd>
 <th:block th:if="${p.role == 'MEDICO'}"><dt>CRM/UF</dt><dd th:text="${p.crm + '/' + p.crmUf}"></dd><dt>Especialidade</dt><dd th:text="${p.specialty}"></dd></th:block>
-</dl><p th:if="${invite != null}" th:text="${'Convite: ' + invite.deliveryStatus()}"></p></section>
+</dl><p th:if="${invite != null}" th:text="${'Convite: ' + invite.deliveryStatus()}"></p><p><a th:href="@{/profissionais/{id}/editar(id=${p.id})}">Editar cadastro</a></p></section>
 <section class="card"><h2>Histórico administrativo</h2><ul><li th:each="event : ${events}" th:text="${event.at() + ' · ' + event.operation() + ' · ' + event.actorId()}"></li></ul></section>
 </main></body></html>

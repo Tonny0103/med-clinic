@@ -61,7 +61,7 @@ class ProfessionalDirectoryTest {
     private Professional create(String role) {
         Professional p = new Professional();
         p.name = "Mária Exemplo";
-        p.cpf = "MEDICO".equals(role) ? "00000000191" : "00000001082";
+        p.cpf = cpf();
         p.email = "p-" + UUID.randomUUID() + "@exemplo.test";
         p.role = role;
         if ("MEDICO".equals(role)) {
@@ -70,6 +70,18 @@ class ProfessionalDirectoryTest {
             p.specialty = "Clínica geral";
         }
         return registration.create(MANAGER, p);
+    }
+
+    private String cpf() {
+        String base = String.format("%09d", Math.abs(UUID.randomUUID().getMostSignificantBits() % 1000000000L));
+        String value = base;
+        for (int size = 9; size <= 10; size++) {
+            int sum = 0;
+            for (int i = 0; i < size; i++) sum += (value.charAt(i) - '0') * (size + 1 - i);
+            int digit = (sum * 10) % 11;
+            value += digit == 10 ? "0" : Integer.toString(digit);
+        }
+        return value;
     }
 
     @TestConfiguration

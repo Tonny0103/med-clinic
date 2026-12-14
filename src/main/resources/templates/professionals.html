@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Profissionais · Med Clinic</title><link rel="stylesheet" href="/style.css"></head>
+<body><header th:replace="~{fragments :: header}"></header><main id="conteudo">
+<h1>Profissionais</h1><p><a href="/profissionais/novo">Cadastrar profissional</a></p>
+<form action="/profissionais" method="get" class="panel"><div class="grid">
+<div><label for="name">Buscar por nome</label><input id="name" name="name" th:value="${name}"></div>
+<div><label for="role">Perfil</label><select id="role" name="role"><option value="">Todos</option><option value="MEDICO" th:selected="${role == 'MEDICO'}">Médico</option><option value="SECRETARIO" th:selected="${role == 'SECRETARIO'}">Secretário</option></select></div>
+<div><label for="status">Situação</label><select id="status" name="status"><option value="">Todas</option><option value="ATIVO" th:selected="${status == 'ATIVO'}">Ativo</option><option value="INATIVO" th:selected="${status == 'INATIVO'}">Inativo</option></select></div>
+</div><button>Buscar</button></form>
+<p th:text="${results.total() + ' profissional(is) encontrado(s)'}"></p><p th:if="${results.items().isEmpty()}">Nenhum profissional encontrado.</p>
+<ul><li th:each="p : ${results.items()}"><a th:href="@{/profissionais/{id}(id=${p.id})}" th:text="${p.name}"></a> · <span th:text="${p.role == 'MEDICO' ? 'Médico' : 'Secretário'}"></span> · <span th:text="${p.status}"></span></li></ul>
+<nav aria-label="Páginas"><a th:if="${results.hasPrevious()}" th:href="@{/profissionais(name=${name},role=${role},status=${status},page=${results.number()-1})}">Anterior</a> <span th:text="${'Página ' + (results.number()+1)}"></span> <a th:if="${results.hasNext()}" th:href="@{/profissionais(name=${name},role=${role},status=${status},page=${results.number()+1})}">Próxima</a></nav>
+</main></body></html>
