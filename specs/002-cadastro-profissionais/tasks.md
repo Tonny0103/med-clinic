@@ -17,7 +17,7 @@
 
 **Objetivo**: Garantir identidade estável, validação e persistência antes das histórias.
 
-- [ ] T003 Escrever e executar primeiro os testes de CPF, e-mail, CRM/UF, campos obrigatórios e conflitos de unicidade em `src/test/java/br/com/medclinic/domain/ProfessionalRulesTest.java` e `src/test/java/br/com/medclinic/infrastructure/ProfessionalPersistenceTest.java`; observar falha antes das regras e da migração.
+- [X] T003 Escrever e executar primeiro os testes de CPF, e-mail, CRM/UF, campos obrigatórios e conflitos de unicidade em `src/test/java/br/com/medclinic/domain/ProfessionalRulesTest.java` e `src/test/java/br/com/medclinic/infrastructure/ProfessionalPersistenceTest.java`; observar falha antes das regras e da migração.
 - [ ] T004 [P] Criar `src/main/java/br/com/medclinic/domain/Professional.java` e `src/main/java/br/com/medclinic/domain/ProfessionalRules.java`: nome completo, CPF válido de onze dígitos, e-mail, perfil e status obrigatórios; telefone opcional; CRM, UF e especialidade obrigatórios apenas para Médico; normalizar e-mail/CPF/CRM/UF sem permitir equivalentes duplicados.
 - [ ] T005 [P] Criar migração aditiva `src/main/resources/db/migration/V2__professionals.sql` com `professionals`, `professional_invites` e `professional_events`, UUID estável, versão, revisão de acesso, convite de 48 horas e restrições únicas de CPF, e-mail normalizado e CRM/UF inclusive para inativos; preservar V1.
 - [ ] T006 Criar contrato `src/main/java/br/com/medclinic/application/ProfessionalStore.java` e adaptador `src/main/java/br/com/medclinic/infrastructure/JdbcProfessionalStore.java` para transações, versões, convites e eventos; traduzir conflitos do banco em erros por campo e confirmar os testes de T003.
