@@ -13,6 +13,9 @@ public final class WebSupport {
                 .map(a -> a.substring(5))
                 .findFirst()
                 .orElse("");
-        return new Actor(auth.getName(), role);
+        String id = auth.getPrincipal() instanceof br.com.medclinic.infrastructure.ProfessionalSessionGuard.Principal p
+                ? p.id().toString()
+                : auth.getName();
+        return new Actor(id, role);
     }
 }

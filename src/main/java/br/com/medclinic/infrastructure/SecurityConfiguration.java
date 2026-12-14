@@ -11,7 +11,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -23,23 +24,20 @@ public class SecurityConfiguration {
 
     @Bean
     UserDetailsService users(
-            @Value("${clinic.reception-password}") String reception,
             @Value("${clinic.manager-password}") String manager,
-            @Value("${clinic.doctor-password}") String doctor,
-            BCryptPasswordEncoder encoder) {
-        return new InMemoryUserDetailsManager(
-                User.withUsername("recepcao")
-                        .password(encoder.encode(secret(reception, "RECEPTION_PASSWORD")))
-                        .roles("RECEPCAO")
-                        .build(),
-                User.withUsername("gerente")
-                        .password(encoder.encode(secret(manager, "MANAGER_PASSWORD")))
-                        .roles("GERENTE")
-                        .build(),
-                User.withUsername("medico")
-                        .password(encoder.encode(secret(doctor, "DOCTOR_PASSWORD")))
-                        .roles("MEDICO")
-                        .build());
+            BCryptPasswordEncoder encoder,
+            br.com.medclinic.application.ProfessionalStore professionals) {
+        var managerUser = User.withUsername("gerente")
+                .password(encoder.encode(secret(manager, "MANAGER_PASSWORD")))
+                .roles("GERENTE")
+                .build();
+        return username -> {
+            if ("gerente".equals(username)) return managerUser;
+            return professionals.findByEmail(username)
+                    .filter(p -> "ATIVO".equals(p.status) && p.passwordHash != null)
+                    .map(ProfessionalSessionGuard.Principal::new)
+                    .orElseThrow(() -> new UsernameNotFoundException("Usuário ou senha inválidos."));
+        };
     }
 
     private String secret(String value, String variable) {
@@ -49,9 +47,13 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, ClinicStore store) throws Exception {
+    SecurityFilterChain security(HttpSecurity http, ClinicStore store, br.com.medclinic.application.ProfessionalStore professionals) throws Exception {
         http.authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/style.css", "/error")
                         .permitAll()
+                        .requestMatchers("/convites/**")
+                        .permitAll()
+                        .requestMatchers("/profissionais", "/profissionais/**")
+                        .hasRole("GERENTE")
                         .requestMatchers("/mesclagem", "/mesclagem/**", "/auditoria")
                         .hasRole("GERENTE")
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/pacientes/**")
@@ -75,7 +77,8 @@ public class SecurityConfiguration {
                     store.audit(new ClinicStore.Event(
                             UUID.randomUUID(),
                             Instant.now(),
-                            auth == null ? "ANONIMO" : auth.getName(),
+                            auth == null ? "ANONIMO" : (auth.getPrincipal() instanceof ProfessionalSessionGuard.Principal p
+                                    ? p.id().toString() : auth.getName()),
                             auth == null
                                     ? "ANONIMO"
                                     : auth.getAuthorities().stream()
@@ -89,7 +92,8 @@ public class SecurityConfiguration {
                             "",
                             ""));
                     response.sendError(403);
-                }));
+                }))
+                .addFilterAfter(new ProfessionalSessionGuard(professionals), SecurityContextHolderFilter.class);
         return http.build();
     }
 }
