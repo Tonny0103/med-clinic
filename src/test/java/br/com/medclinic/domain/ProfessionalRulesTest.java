@@ -31,8 +31,7 @@ class ProfessionalRulesTest {
         p.crmUf = "mt";
         p.specialty = "Clínica geral";
         assertThatCode(() -> ProfessionalRules.validate(p)).doesNotThrowAnyException();
-        assertThat(ProfessionalRules.normalizedEmail("  MEDICA@EXEMPLO.TEST  "))
-                .isEqualTo("medica@exemplo.test");
+        assertThat(ProfessionalRules.normalizedEmail("  MEDICA@EXEMPLO.TEST  ")).isEqualTo("medica@exemplo.test");
         assertThat(ProfessionalRules.normalizedCrm(" 001-23 ")).isEqualTo("00123");
     }
 

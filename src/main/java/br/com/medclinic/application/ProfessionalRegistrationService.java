@@ -30,7 +30,14 @@ public class ProfessionalRegistrationService {
         ProfessionalInvitationService.Pending pending = store.transaction(() -> {
             store.save(p, -1);
             store.event(new ProfessionalStore.Event(
-                    UUID.randomUUID(), p.id, now, actor.username(), actor.role(), "CRIAR", "name,cpf,email,role", "SUCESSO"));
+                    UUID.randomUUID(),
+                    p.id,
+                    now,
+                    actor.username(),
+                    actor.role(),
+                    "CRIAR",
+                    "name,cpf,email,role",
+                    "SUCESSO"));
             return invitations.prepare(p, actor, now);
         });
         invitations.send(pending);

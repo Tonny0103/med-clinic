@@ -39,8 +39,22 @@ class ProfessionalPersistenceTest {
             throws SQLException {
         try (var statement = connection.prepareStatement(
                 "insert into professionals(id,name,name_normalized,cpf,email,email_normalized,role,status,crm,crm_normalized,crm_uf,specialty,version,access_revision,created_at,updated_at) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)")) {
-            Object[] values = {id.toString(), "Pessoa fictícia", "pessoa ficticia", cpf, email, email, "MEDICO", status,
-                crm, crm, uf, "Clínica geral", 1L, 1L};
+            Object[] values = {
+                id.toString(),
+                "Pessoa fictícia",
+                "pessoa ficticia",
+                cpf,
+                email,
+                email,
+                "MEDICO",
+                status,
+                crm,
+                crm,
+                uf,
+                "Clínica geral",
+                1L,
+                1L
+            };
             for (int i = 0; i < values.length; i++) statement.setObject(i + 1, values[i]);
             statement.executeUpdate();
         }

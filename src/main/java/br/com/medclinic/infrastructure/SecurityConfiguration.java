@@ -10,10 +10,10 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.web.context.SecurityContextHolderFilter;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 
 @Configuration
 public class SecurityConfiguration {
@@ -33,7 +33,8 @@ public class SecurityConfiguration {
                 .build();
         return username -> {
             if ("gerente".equals(username)) return managerUser;
-            return professionals.findByEmail(username)
+            return professionals
+                    .findByEmail(username)
                     .filter(p -> "ATIVO".equals(p.status) && p.passwordHash != null)
                     .map(ProfessionalSessionGuard.Principal::new)
                     .orElseThrow(() -> new UsernameNotFoundException("Usuário ou senha inválidos."));
@@ -47,7 +48,9 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, ClinicStore store, br.com.medclinic.application.ProfessionalStore professionals) throws Exception {
+    SecurityFilterChain security(
+            HttpSecurity http, ClinicStore store, br.com.medclinic.application.ProfessionalStore professionals)
+            throws Exception {
         http.authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/style.css", "/error")
                         .permitAll()
                         .requestMatchers("/convites/**")
@@ -77,8 +80,11 @@ public class SecurityConfiguration {
                     store.audit(new ClinicStore.Event(
                             UUID.randomUUID(),
                             Instant.now(),
-                            auth == null ? "ANONIMO" : (auth.getPrincipal() instanceof ProfessionalSessionGuard.Principal p
-                                    ? p.id().toString() : auth.getName()),
+                            auth == null
+                                    ? "ANONIMO"
+                                    : (auth.getPrincipal() instanceof ProfessionalSessionGuard.Principal p
+                                            ? p.id().toString()
+                                            : auth.getName()),
                             auth == null
                                     ? "ANONIMO"
                                     : auth.getAuthorities().stream()

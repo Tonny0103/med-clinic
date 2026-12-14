@@ -5,7 +5,8 @@ import java.util.Set;
 
 public final class ProfessionalRules {
     private static final Set<String> UFS = Set.of(
-            "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
+            "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI",
+            "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
 
     private ProfessionalRules() {}
 
@@ -29,10 +30,10 @@ public final class ProfessionalRules {
         Rules.require("status", Set.of("ATIVO", "INATIVO").contains(p.status), "Situação inválida.");
         if (p.phone != null && !p.phone.isBlank()) Rules.phone("phone", p.phone);
         if ("MEDICO".equals(p.role)) {
+            Rules.require("crm", normalizedCrm(p.crm).matches("[0-9]{1,12}"), "Informe número de CRM válido.");
             Rules.require(
-                    "crm", normalizedCrm(p.crm).matches("[0-9]{1,12}"), "Informe número de CRM válido.");
-            Rules.require(
-                    "crmUf", p.crmUf != null && UFS.contains(p.crmUf.strip().toUpperCase(Locale.ROOT)),
+                    "crmUf",
+                    p.crmUf != null && UFS.contains(p.crmUf.strip().toUpperCase(Locale.ROOT)),
                     "Informe UF do CRM válida.");
             Rules.text("specialty", p.specialty, 120);
         }

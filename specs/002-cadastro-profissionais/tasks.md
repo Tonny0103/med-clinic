@@ -72,7 +72,7 @@
 
 - [X] T022 Atualizar configurações e instruções de execução para remover senhas compartilhadas, configurar SMTP/URL pública por ambiente e documentar recuperação por novo convite em `compose.yaml`, `.env.example`, `ops/Start-Local.ps1`, `README.md` e `specs/002-cadastro-profissionais/quickstart.md`.
 - [X] T023 Conferir navegação por teclado, labels e mensagens dos fluxos essenciais e ajustar `src/main/resources/templates/professionals.html`, `src/main/resources/templates/professional-form.html`, `src/main/resources/templates/invitation.html` e `src/main/resources/static/style.css` quando necessário.
-- [ ] T024 Executar `mvnw.cmd test` e `mvnw.cmd verify spotless:check`, seguir os cenários possíveis de `specs/002-cadastro-profissionais/quickstart.md` com dados fictícios e registrar resultados e limites reais em `docs/validation/002-cadastro-profissionais/verification.md`.
+- [X] T024 Executar `mvnw.cmd test` e `mvnw.cmd verify spotless:check`, seguir os cenários possíveis de `specs/002-cadastro-profissionais/quickstart.md` com dados fictícios e registrar resultados e limites reais em `docs/validation/002-cadastro-profissionais/verification.md`.
 
 ## Dependências e ordem
 

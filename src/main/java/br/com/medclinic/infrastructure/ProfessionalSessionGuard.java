@@ -28,7 +28,8 @@ public class ProfessionalSessionGuard extends OncePerRequestFilter {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof Principal principal) {
             Professional current = store.find(principal.id()).orElse(null);
-            if (current == null || !"ATIVO".equals(current.status)
+            if (current == null
+                    || !"ATIVO".equals(current.status)
                     || !current.email.equals(principal.getUsername())
                     || current.accessRevision != principal.revision()
                     || !current.role.equals(principal.role())) {
@@ -72,7 +73,8 @@ public class ProfessionalSessionGuard extends OncePerRequestFilter {
 
         @Override
         public Collection<? extends GrantedAuthority> getAuthorities() {
-            return java.util.List.of(new SimpleGrantedAuthority("ROLE_" + ("SECRETARIO".equals(role) ? "RECEPCAO" : role)));
+            return java.util.List.of(
+                    new SimpleGrantedAuthority("ROLE_" + ("SECRETARIO".equals(role) ? "RECEPCAO" : role)));
         }
 
         @Override

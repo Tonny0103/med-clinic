@@ -23,15 +23,24 @@ import org.springframework.test.context.ActiveProfiles;
 @Import(ProfessionalDirectoryTest.MailConfig.class)
 class ProfessionalDirectoryTest {
     private static final Actor MANAGER = new Actor("gerente", "GERENTE");
-    @Autowired ProfessionalRegistrationService registration;
-    @Autowired ProfessionalDirectoryService directory;
-    @Autowired ProfessionalStore store;
+
+    @Autowired
+    ProfessionalRegistrationService registration;
+
+    @Autowired
+    ProfessionalDirectoryService directory;
+
+    @Autowired
+    ProfessionalStore store;
 
     @Test
     void searchesAndEditsWithVersionAndAudit() {
         Professional p = create("MEDICO");
-        assertThat(directory.search(MANAGER, "  MÁRIA  ", "MEDICO", "ATIVO", 0, 10).items())
-                .extracting(item -> item.id).contains(p.id);
+        assertThat(directory
+                        .search(MANAGER, "  MÁRIA  ", "MEDICO", "ATIVO", 0, 10)
+                        .items())
+                .extracting(item -> item.id)
+                .contains(p.id);
         Professional changed = p.copy();
         changed.name = "Maria Alterada";
         changed.role = "SECRETARIO";
@@ -39,7 +48,9 @@ class ProfessionalDirectoryTest {
         Professional saved = store.find(p.id).orElseThrow();
         assertThat(saved.crm).isEmpty();
         assertThat(saved.accessRevision).isGreaterThan(p.accessRevision);
-        assertThat(store.events(p.id)).extracting(ProfessionalStore.Event::operation).contains("EDITAR");
+        assertThat(store.events(p.id))
+                .extracting(ProfessionalStore.Event::operation)
+                .contains("EDITAR");
         assertThatThrownBy(() -> directory.edit(MANAGER, p.id, p.version, changed))
                 .isInstanceOf(RuleViolation.class);
     }
@@ -52,10 +63,35 @@ class ProfessionalDirectoryTest {
         directory.edit(MANAGER, p.id, p.version, changed);
         Professional saved = store.find(p.id).orElseThrow();
         assertThat(saved.passwordHash).isNull();
-        assertThat(store.latestInvite(p.id)).get().extracting(ProfessionalStore.Invite::recipientEmail)
+        assertThat(store.latestInvite(p.id))
+                .get()
+                .extracting(ProfessionalStore.Invite::recipientEmail)
                 .isEqualTo(saved.email);
         assertThatThrownBy(() -> directory.edit(new Actor("medico", "MEDICO"), p.id, saved.version, changed))
                 .isInstanceOf(RuntimeException.class);
+    }
+
+    @Test
+    void editingCannotReuseCpfEmailOrCrmUf() {
+        Professional first = create("MEDICO");
+        Professional second = create("MEDICO");
+        Professional changed = second.copy();
+        changed.cpf = first.cpf;
+        assertThatThrownBy(() -> directory.edit(MANAGER, second.id, second.version, changed))
+                .isInstanceOf(RuleViolation.class)
+                .hasMessageContaining("CPF já cadastrado");
+        changed.cpf = second.cpf;
+        changed.email = first.email;
+        assertThatThrownBy(() -> directory.edit(MANAGER, second.id, second.version, changed))
+                .isInstanceOf(RuleViolation.class)
+                .hasMessageContaining("E-mail já cadastrado");
+        changed.email = second.email;
+        changed.crm = first.crm;
+        changed.crmUf = first.crmUf;
+        assertThatThrownBy(() -> directory.edit(MANAGER, second.id, second.version, changed))
+                .isInstanceOf(RuleViolation.class)
+                .hasMessageContaining("CRM/UF já cadastrado");
+        assertThat(store.find(second.id).orElseThrow().version).isEqualTo(second.version);
     }
 
     private Professional create(String role) {
@@ -86,7 +122,9 @@ class ProfessionalDirectoryTest {
 
     @TestConfiguration
     static class MailConfig {
-        @Bean @Primary br.com.medclinic.application.InvitationMail fakeMail() {
+        @Bean
+        @Primary
+        br.com.medclinic.application.InvitationMail fakeMail() {
             return (recipient, link) -> {};
         }
     }

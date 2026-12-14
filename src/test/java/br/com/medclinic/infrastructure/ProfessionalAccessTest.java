@@ -40,36 +40,64 @@ class ProfessionalAccessTest {
         properties.add("clinic.doctor-password", () -> UUID.randomUUID().toString());
     }
 
-    @Autowired ProfessionalRegistrationService registration;
-    @Autowired ProfessionalInvitationService invitations;
-    @Autowired ProfessionalStore store;
-    @Autowired FakeMail mail;
-    @Autowired MockMvc web;
-    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
+    @Autowired
+    ProfessionalRegistrationService registration;
+
+    @Autowired
+    ProfessionalInvitationService invitations;
+
+    @Autowired
+    ProfessionalStore store;
+
+    @Autowired
+    FakeMail mail;
+
+    @Autowired
+    MockMvc web;
+
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @Test
     void registrationInvitationAndLoginUseIndividualIdentity() throws Exception {
         Professional doctor = professional("MEDICO");
         Professional created = registration.create(new Actor("gerente", "GERENTE"), doctor);
         assertThat(store.find(created.id)).isPresent();
-        assertThat(store.events(created.id)).extracting(ProfessionalStore.Event::operation).contains("CRIAR");
+        assertThat(store.events(created.id))
+                .extracting(ProfessionalStore.Event::operation)
+                .contains("CRIAR");
+        web.perform(
+                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/profissionais")
+                                .with(org.springframework.security.test.web.servlet.request
+                                        .SecurityMockMvcRequestPostProcessors.user("gerente")
+                                        .roles("GERENTE")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Profissionais")));
+        web.perform(
+                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                                        "/profissionais/" + created.id)
+                                .with(org.springframework.security.test.web.servlet.request
+                                        .SecurityMockMvcRequestPostProcessors.user("gerente")
+                                        .roles("GERENTE")))
+                .andExpect(status().isOk());
         String token = mail.lastLink.get().substring(mail.lastLink.get().lastIndexOf('/') + 1);
         assertThat(token).isNotBlank();
         assertThat(store.inviteByHash(token)).isEmpty();
         invitations.accept(token, "SenhaFicticia123!");
-        assertThatThrownBy(() -> invitations.accept(token, "OutraSenha123!"))
-                .isInstanceOf(RuntimeException.class);
+        assertThatThrownBy(() -> invitations.accept(token, "OutraSenha123!")).isInstanceOf(RuntimeException.class);
         web.perform(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin(
                                 "/login")
                         .user(created.email)
                         .password("SenhaFicticia123!"))
-                .andExpect(org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
-                        .authenticated()
-                        .withRoles("MEDICO"));
-        web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/profissionais")
-                        .with(org.springframework.security.test.web.servlet.request
-                                .SecurityMockMvcRequestPostProcessors.user(created.email)
-                                .roles("MEDICO")))
+                .andExpect(
+                        org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
+                                .authenticated()
+                                .withRoles("MEDICO"));
+        web.perform(
+                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/profissionais")
+                                .with(org.springframework.security.test.web.servlet.request
+                                        .SecurityMockMvcRequestPostProcessors.user(created.email)
+                                        .roles("MEDICO")))
                 .andExpect(status().isForbidden());
     }
 
@@ -81,17 +109,20 @@ class ProfessionalAccessTest {
                                 "/login")
                         .user(created.email)
                         .password("NaoDefinida123!"))
-                .andExpect(org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
-                        .unauthenticated());
-        web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/profissionais/novo")
-                        .with(org.springframework.security.test.web.servlet.request
-                                .SecurityMockMvcRequestPostProcessors.user("gerente")
-                                .roles("GERENTE")))
+                .andExpect(
+                        org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
+                                .unauthenticated());
+        web.perform(
+                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/profissionais/novo")
+                                .with(org.springframework.security.test.web.servlet.request
+                                        .SecurityMockMvcRequestPostProcessors.user("gerente")
+                                        .roles("GERENTE")))
                 .andExpect(status().isOk());
-        web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/profissionais")
-                        .with(org.springframework.security.test.web.servlet.request
-                                .SecurityMockMvcRequestPostProcessors.user("secretaria")
-                                .roles("RECEPCAO")))
+        web.perform(
+                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/profissionais")
+                                .with(org.springframework.security.test.web.servlet.request
+                                        .SecurityMockMvcRequestPostProcessors.user("secretaria")
+                                        .roles("RECEPCAO")))
                 .andExpect(status().isForbidden());
     }
 
@@ -102,12 +133,15 @@ class ProfessionalAccessTest {
         mail.fail = true;
         try {
             Professional created = registration.create(new Actor("gerente", "GERENTE"), p);
-            assertThat(store.latestInvite(created.id)).get().extracting(ProfessionalStore.Invite::deliveryStatus)
+            assertThat(store.latestInvite(created.id))
+                    .get()
+                    .extracting(ProfessionalStore.Invite::deliveryStatus)
                     .isEqualTo("FALHOU");
             String token = mail.lastLink.get().substring(mail.lastLink.get().lastIndexOf('/') + 1);
             jdbc.update(
                     "update professional_invites set expires_at=? where professional_id=?",
-                    Timestamp.from(Instant.now().minusSeconds(60)), created.id.toString());
+                    Timestamp.from(Instant.now().minusSeconds(60)),
+                    created.id.toString());
             assertThatThrownBy(() -> invitations.accept(token, "SenhaFicticia123!"))
                     .isInstanceOf(RuntimeException.class);
         } finally {
@@ -124,11 +158,12 @@ class ProfessionalAccessTest {
         web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/convites/" + token))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
-        web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/convites/" + token)
-                        .param("password", "SenhaFicticia123!")
-                        .param("confirmation", "SenhaFicticia123!")
-                        .with(org.springframework.security.test.web.servlet.request
-                                .SecurityMockMvcRequestPostProcessors.csrf()))
+        web.perform(
+                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/convites/" + token)
+                                .param("password", "SenhaFicticia123!")
+                                .param("confirmation", "SenhaFicticia123!")
+                                .with(org.springframework.security.test.web.servlet.request
+                                        .SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(status().is3xxRedirection());
         web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/convites/" + token))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("inválido ou expirado")));

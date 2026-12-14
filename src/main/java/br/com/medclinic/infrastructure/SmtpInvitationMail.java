@@ -22,8 +22,9 @@ public class SmtpInvitationMail implements InvitationMail {
         message.setFrom(from);
         message.setTo(recipient);
         message.setSubject("Convite de acesso — Med Clinic");
-        message.setText("Você foi convidado a acessar o Med Clinic. Defina sua senha pelo link abaixo, válido por 48 horas:\n\n"
-                + link + "\n\nSe não esperava este convite, ignore esta mensagem.");
+        message.setText(
+                "Você foi convidado a acessar o Med Clinic. Defina sua senha pelo link abaixo, válido por 48 horas:\n\n"
+                        + link + "\n\nSe não esperava este convite, ignore esta mensagem.");
         sender.send(message);
     }
 }

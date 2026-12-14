@@ -1,9 +1,9 @@
 package br.com.medclinic.presentation;
 
 import br.com.medclinic.application.AccessDenied;
-import br.com.medclinic.application.ProfessionalRegistrationService;
 import br.com.medclinic.application.ProfessionalDirectoryService;
 import br.com.medclinic.application.ProfessionalInvitationService;
+import br.com.medclinic.application.ProfessionalRegistrationService;
 import br.com.medclinic.application.ProfessionalStatusService;
 import br.com.medclinic.application.ProfessionalStore;
 import br.com.medclinic.domain.Professional;
@@ -28,8 +28,12 @@ public class ProfessionalController {
     private final ProfessionalStatusService statusService;
     private final ProfessionalInvitationService invitations;
 
-    public ProfessionalController(ProfessionalStore store, ProfessionalRegistrationService registration, ProfessionalDirectoryService directory,
-            ProfessionalStatusService statusService, ProfessionalInvitationService invitations) {
+    public ProfessionalController(
+            ProfessionalStore store,
+            ProfessionalRegistrationService registration,
+            ProfessionalDirectoryService directory,
+            ProfessionalStatusService statusService,
+            ProfessionalInvitationService invitations) {
         this.store = store;
         this.registration = registration;
         this.directory = directory;
@@ -38,9 +42,13 @@ public class ProfessionalController {
     }
 
     @GetMapping("/profissionais")
-    String list(@RequestParam(defaultValue = "") String name, @RequestParam(defaultValue = "") String role,
-            @RequestParam(defaultValue = "") String status, @RequestParam(defaultValue = "0") int page,
-            Authentication auth, Model model) {
+    String list(
+            @RequestParam(defaultValue = "") String name,
+            @RequestParam(defaultValue = "") String role,
+            @RequestParam(defaultValue = "") String status,
+            @RequestParam(defaultValue = "0") int page,
+            Authentication auth,
+            Model model) {
         manager(auth);
         model.addAttribute("results", directory.search(WebSupport.actor(auth), name, role, status, page, 20));
         model.addAttribute("name", name);
@@ -59,7 +67,8 @@ public class ProfessionalController {
     }
 
     @PostMapping("/profissionais")
-    String create(@RequestParam Map<String, String> form, Authentication auth, Model model, HttpServletResponse response) {
+    String create(
+            @RequestParam Map<String, String> form, Authentication auth, Model model, HttpServletResponse response) {
         manager(auth);
         try {
             Professional p = fromForm(form);
@@ -96,8 +105,12 @@ public class ProfessionalController {
     }
 
     @PostMapping("/profissionais/{id}/editar")
-    String edit(@PathVariable UUID id, @RequestParam Map<String, String> form, Authentication auth,
-            Model model, HttpServletResponse response) {
+    String edit(
+            @PathVariable UUID id,
+            @RequestParam Map<String, String> form,
+            Authentication auth,
+            Model model,
+            HttpServletResponse response) {
         manager(auth);
         try {
             long version = Long.parseLong(form.getOrDefault("version", "-1"));
@@ -106,7 +119,8 @@ public class ProfessionalController {
         } catch (RuleViolation | NumberFormatException error) {
             response.setStatus(422);
             model.addAttribute("form", new HashMap<>(form));
-            model.addAttribute("errors", Map.of(error instanceof RuleViolation rule ? rule.field : "version", error.getMessage()));
+            model.addAttribute(
+                    "errors", Map.of(error instanceof RuleViolation rule ? rule.field : "version", error.getMessage()));
             model.addAttribute("editing", true);
             model.addAttribute("professionalId", id);
             return "professional-form";
@@ -134,8 +148,13 @@ public class ProfessionalController {
     }
 
     @PostMapping("/profissionais/{id}/status")
-    String status(@PathVariable UUID id, @RequestParam long version, @RequestParam String target,
-            Authentication auth, Model model, HttpServletResponse response) {
+    String status(
+            @PathVariable UUID id,
+            @RequestParam long version,
+            @RequestParam String target,
+            Authentication auth,
+            Model model,
+            HttpServletResponse response) {
         manager(auth);
         try {
             statusService.change(WebSupport.actor(auth), id, version, target);

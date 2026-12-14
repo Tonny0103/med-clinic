@@ -40,8 +40,7 @@ public class ProfessionalInvitationService {
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         UUID id = UUID.randomUUID();
         store.createInvite(new ProfessionalStore.Invite(
-                id, p.id, hash(token), p.email, now, now.plus(48, ChronoUnit.HOURS),
-                null, null, "PENDENTE"));
+                id, p.id, hash(token), p.email, now, now.plus(48, ChronoUnit.HOURS), null, null, "PENDENTE"));
         store.event(new ProfessionalStore.Event(
                 UUID.randomUUID(), p.id, now, actor.username(), actor.role(), "CONVITE", "email", "PENDENTE"));
         return new Pending(id, p.id, p.email, token);
@@ -69,8 +68,14 @@ public class ProfessionalInvitationService {
         store.transaction(() -> {
             store.delivery(pending.id(), finalState);
             store.event(new ProfessionalStore.Event(
-                    UUID.randomUUID(), pending.professionalId(), Instant.now(), "SISTEMA", "SISTEMA",
-                    "ENVIO_CONVITE", "", finalState));
+                    UUID.randomUUID(),
+                    pending.professionalId(),
+                    Instant.now(),
+                    "SISTEMA",
+                    "SISTEMA",
+                    "ENVIO_CONVITE",
+                    "",
+                    finalState));
             return null;
         });
         return state;
@@ -78,12 +83,17 @@ public class ProfessionalInvitationService {
 
     public boolean valid(String token) {
         if (token == null || !token.matches("[A-Za-z0-9_-]{43}")) return false;
-        return store.inviteByHash(hash(token)).map(invite -> {
-            Professional p = store.find(invite.professionalId()).orElse(null);
-            return p != null && "ATIVO".equals(p.status) && p.email.equals(invite.recipientEmail())
-                    && invite.consumedAt() == null && invite.invalidatedAt() == null
-                    && Instant.now().isBefore(invite.expiresAt());
-        }).orElse(false);
+        return store.inviteByHash(hash(token))
+                .map(invite -> {
+                    Professional p = store.find(invite.professionalId()).orElse(null);
+                    return p != null
+                            && "ATIVO".equals(p.status)
+                            && p.email.equals(invite.recipientEmail())
+                            && invite.consumedAt() == null
+                            && invite.invalidatedAt() == null
+                            && Instant.now().isBefore(invite.expiresAt());
+                })
+                .orElse(false);
     }
 
     public void accept(String token, String password) {
@@ -93,8 +103,10 @@ public class ProfessionalInvitationService {
         store.transaction(() -> {
             ProfessionalStore.Invite invite = store.inviteByHash(hash(token)).orElseThrow();
             Professional p = store.find(invite.professionalId()).orElseThrow();
-            if (!"ATIVO".equals(p.status) || !p.email.equals(invite.recipientEmail())
-                    || invite.consumedAt() != null || invite.invalidatedAt() != null
+            if (!"ATIVO".equals(p.status)
+                    || !p.email.equals(invite.recipientEmail())
+                    || invite.consumedAt() != null
+                    || invite.invalidatedAt() != null
                     || !Instant.now().isBefore(invite.expiresAt()))
                 throw new RuleViolation("token", "Convite inválido ou expirado.");
             Instant now = Instant.now();

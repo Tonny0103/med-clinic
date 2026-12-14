@@ -28,11 +28,12 @@ class FoundationTest {
                                 "/login")
                         .user("gerente")
                         .password(MANAGER_SECRET))
-                .andExpect(org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
-                        .authenticated()
-                        .withRoles("GERENTE"))
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl(
-                        "/pacientes"));
+                .andExpect(
+                        org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
+                                .authenticated()
+                                .withRoles("GERENTE"))
+                .andExpect(
+                        org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/pacientes"));
         for (String shared : java.util.List.of("recepcao", "medico")) {
             web.perform(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin(
                                     "/login")

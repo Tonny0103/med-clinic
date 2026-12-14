@@ -22,10 +22,8 @@ public class ProfessionalDirectoryService {
         requireManager(actor);
         if (role == null) role = "";
         if (status == null) status = "";
-        if (!Set.of("", "MEDICO", "SECRETARIO").contains(role))
-            throw new RuleViolation("role", "Perfil inválido.");
-        if (!Set.of("", "ATIVO", "INATIVO").contains(status))
-            throw new RuleViolation("status", "Situação inválida.");
+        if (!Set.of("", "MEDICO", "SECRETARIO").contains(role)) throw new RuleViolation("role", "Perfil inválido.");
+        if (!Set.of("", "ATIVO", "INATIVO").contains(status)) throw new RuleViolation("status", "Situação inválida.");
         return store.search(name, role, status, page, size);
     }
 
@@ -54,10 +52,16 @@ public class ProfessionalDirectoryService {
             if (emailChanged) p.passwordHash = null;
             store.save(p, expectedVersion);
             store.event(new ProfessionalStore.Event(
-                    UUID.randomUUID(), id, p.updatedAt, actor.username(), actor.role(), "EDITAR",
-                    "name,cpf,email,phone,role,crm,crmUf,specialty", "SUCESSO"));
-            ProfessionalInvitationService.Pending pending = emailChanged && "ATIVO".equals(p.status)
-                    ? invitations.prepare(p, actor, p.updatedAt) : null;
+                    UUID.randomUUID(),
+                    id,
+                    p.updatedAt,
+                    actor.username(),
+                    actor.role(),
+                    "EDITAR",
+                    "name,cpf,email,phone,role,crm,crmUf,specialty",
+                    "SUCESSO"));
+            ProfessionalInvitationService.Pending pending =
+                    emailChanged && "ATIVO".equals(p.status) ? invitations.prepare(p, actor, p.updatedAt) : null;
             return new Update(p, pending);
         });
         if (update.pending() != null) invitations.send(update.pending());
