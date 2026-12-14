@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Novo profissional · Med Clinic</title><link rel="stylesheet" href="/style.css"></head>
+<body><header th:replace="~{fragments :: header}"></header><main id="conteudo">
+<a href="/profissionais">← Profissionais</a><h1 id="form-heading" th:text="${editing ? 'Editar profissional' : 'Novo profissional'}"></h1>
+<p>Campos com * são obrigatórios. Use somente dados fictícios nesta demonstração.</p>
+<div class="alert" role="alert" th:if="${!errors.isEmpty()}"><strong>Revise os dados antes de salvar.</strong><ul><li th:each="error : ${errors}"><a th:href="${error.key == 'version' ? '#form-heading' : '#' + error.key}" th:text="${error.value}"></a></li></ul></div>
+<form th:action="${editing ? '/profissionais/' + professionalId + '/editar' : '/profissionais'}" method="post" class="panel">
+<input th:if="${editing}" type="hidden" name="version" th:value="${form['version']}">
+<section class="card"><h2>Identificação</h2><div class="grid">
+<div th:replace="~{fragments :: field('name', 'Nome completo', 'text', true)}"></div>
+<div th:replace="~{fragments :: field('cpf', 'CPF', 'text', true)}"></div>
+<div th:replace="~{fragments :: field('email', 'E-mail de acesso', 'email', true)}"></div>
+<div th:replace="~{fragments :: field('phone', 'Telefone / WhatsApp (opcional)', 'tel', false)}"></div>
+<div><label for="role">Perfil *</label><select id="role" name="role" required th:attr="aria-invalid=${errors.containsKey('role')},aria-describedby=${errors.containsKey('role') ? 'role-error' : null}"><option value="SECRETARIO" th:selected="${form['role'] == 'SECRETARIO'}">Secretário</option><option value="MEDICO" th:selected="${form['role'] == 'MEDICO'}">Médico</option></select><p id="role-error" class="field-error" th:if="${errors.containsKey('role')}" th:text="${errors.get('role')}"></p></div>
+</div></section>
+<section class="card" id="doctor-fields"><h2>Dados do médico</h2><p id="doctor-hint">CRM, UF e especialidade são obrigatórios para Médico. Para Secretário, deixe estes campos vazios.</p><div class="grid">
+<div th:replace="~{fragments :: field('crm', 'Número do CRM', 'text', false)}"></div>
+<div th:replace="~{fragments :: field('crmUf', 'UF do CRM', 'text', false)}"></div>
+<div th:replace="~{fragments :: field('specialty', 'Especialidade', 'text', false)}"></div>
+</div></section>
+<button>Salvar profissional</button></form></main></body></html>

@@ -20,30 +20,31 @@ import org.springframework.test.context.DynamicPropertySource;
 @org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc(
         print = org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint.NONE)
 class FoundationTest {
-    private static final String RECEPTION_SECRET = UUID.randomUUID().toString();
     private static final String MANAGER_SECRET = UUID.randomUUID().toString();
-    private static final String DOCTOR_SECRET = UUID.randomUUID().toString();
 
     @Test
-    void authenticatesAllThreeConfiguredUsersAndRejectsWrongPassword() throws Exception {
-        for (var login : java.util.List.of(
-                new String[] {"recepcao", RECEPTION_SECRET, "RECEPCAO"},
-                new String[] {"gerente", MANAGER_SECRET, "GERENTE"},
-                new String[] {"medico", DOCTOR_SECRET, "MEDICO"})) {
+    void authenticatesBootstrapManagerAndRejectsSharedAccounts() throws Exception {
+        web.perform(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin(
+                                "/login")
+                        .user("gerente")
+                        .password(MANAGER_SECRET))
+                .andExpect(
+                        org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
+                                .authenticated()
+                                .withRoles("GERENTE"))
+                .andExpect(
+                        org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/pacientes"));
+        for (String shared : java.util.List.of("recepcao", "medico")) {
             web.perform(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin(
                                     "/login")
-                            .user(login[0])
-                            .password(login[1]))
-                    .andExpect(
-                            org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
-                                    .authenticated()
-                                    .withRoles(login[2]))
-                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl(
-                            "/pacientes"));
+                            .user(shared)
+                            .password(UUID.randomUUID().toString()))
+                    .andExpect(org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
+                            .unauthenticated());
         }
         web.perform(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin(
                                 "/login")
-                        .user("recepcao")
+                        .user("gerente")
                         .password(UUID.randomUUID().toString()))
                 .andExpect(
                         org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
@@ -548,9 +549,7 @@ class FoundationTest {
 
     @DynamicPropertySource
     static void passwords(DynamicPropertyRegistry registry) {
-        registry.add("clinic.reception-password", () -> RECEPTION_SECRET);
         registry.add("clinic.manager-password", () -> MANAGER_SECRET);
-        registry.add("clinic.doctor-password", () -> DOCTOR_SECRET);
     }
 
     @Test
