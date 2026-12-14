@@ -30,7 +30,7 @@
 
 **Teste independente**: Cadastrar cada perfil fictício, abrir o e-mail na caixa de captura, definir senha e entrar; Médico/Secretário não abrem `/profissionais`.
 
-- [ ] T007 [US1] Escrever e executar primeiro testes de cadastro transacional, auditoria, convite de uso único/vencido, falha de SMTP, login individual, bloqueio antes da senha e acesso gerencial direto em `src/test/java/br/com/medclinic/infrastructure/ProfessionalAccessTest.java`; observar falha antes da implementação.
+- [X] T007 [US1] Escrever e executar primeiro testes de cadastro transacional, auditoria, convite de uso único/vencido, falha de SMTP, login individual, bloqueio antes da senha e acesso gerencial direto em `src/test/java/br/com/medclinic/infrastructure/ProfessionalAccessTest.java`; observar falha antes da implementação.
 - [ ] T008 [US1] Implementar criação ativa de profissional com convite pendente e evento na mesma transação em `src/main/java/br/com/medclinic/application/ProfessionalRegistrationService.java`, incluindo mensagens “CPF já cadastrado”, “E-mail já cadastrado” e “CRM/UF já cadastrado” sem perder a entrada válida.
 - [ ] T009 [US1] Implementar geração aleatória de token, armazenamento apenas do hash, validade de 48 horas, invalidação do convite anterior, consumo único e gravação atômica do hash da senha em `src/main/java/br/com/medclinic/application/ProfessionalInvitationService.java` e `src/main/java/br/com/medclinic/application/InvitationMail.java`.
 - [ ] T010 [US1] Implementar envio SMTP após confirmação do cadastro e estados `PENDENTE`, `ENVIADO` e `FALHOU` em `src/main/java/br/com/medclinic/infrastructure/SmtpInvitationMail.java`; permitir novo convite sem recriar o profissional e nunca expor token ao gerente ou aos logs.
