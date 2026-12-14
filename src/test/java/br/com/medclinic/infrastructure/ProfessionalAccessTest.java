@@ -115,6 +115,25 @@ class ProfessionalAccessTest {
         }
     }
 
+    @Test
+    void invitePageAcceptsPasswordOnceWithoutExposingInvalidLink() throws Exception {
+        Professional p = professional("SECRETARIO");
+        p.cpf = "00000000272";
+        registration.create(new Actor("gerente", "GERENTE"), p);
+        String token = mail.lastLink.get().substring(mail.lastLink.get().lastIndexOf('/') + 1);
+        web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/convites/" + token))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
+        web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/convites/" + token)
+                        .param("password", "SenhaFicticia123!")
+                        .param("confirmation", "SenhaFicticia123!")
+                        .with(org.springframework.security.test.web.servlet.request
+                                .SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(status().is3xxRedirection());
+        web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/convites/" + token))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("inválido ou expirado")));
+    }
+
     private Professional professional(String role) {
         Professional p = new Professional();
         p.name = "Profissional fictício";
