@@ -1,6 +1,7 @@
 package br.com.medclinic.infrastructure;
 
 import br.com.medclinic.application.ProfessionalStore;
+import br.com.medclinic.application.Page;
 import br.com.medclinic.domain.Professional;
 import br.com.medclinic.domain.ProfessionalRules;
 import br.com.medclinic.domain.RuleViolation;
@@ -49,6 +50,21 @@ public class JdbcProfessionalStore implements ProfessionalStore {
                         ProfessionalRules.normalizedEmail(email))
                 .stream()
                 .findFirst();
+    }
+
+    @Override
+    public Page<Professional> search(String name, String role, String status, int page, int size) {
+        int safeSize = Math.max(1, Math.min(size, 100));
+        int safePage = Math.max(0, page);
+        String sql = " from professionals where name_normalized like ? and (? = '' or role = ?) and (? = '' or status = ?)";
+        String term = "%" + Rules.normalize(name).replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        String escapedSql = sql.replace("name_normalized like ?", "name_normalized like ? escape '\\'");
+        Object[] filters = {term, role, role, status, status};
+        int total = jdbc.queryForObject("select count(*)" + escapedSql, Integer.class, filters);
+        List<Professional> items = jdbc.query(
+                "select *" + escapedSql + " order by name_normalized,id limit ? offset ?",
+                (r, n) -> professional(r), term, role, role, status, status, safeSize, safePage * safeSize);
+        return new Page<>(items, safePage, total);
     }
 
     @Override

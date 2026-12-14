@@ -14,6 +14,8 @@ public interface ProfessionalStore {
 
     Optional<Professional> findByEmail(String email);
 
+    Page<Professional> search(String name, String role, String status, int page, int size);
+
     void save(Professional professional, long expectedVersion);
 
     void invalidateInvites(UUID professionalId, Instant at);
