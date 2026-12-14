@@ -3,6 +3,8 @@ package br.com.medclinic.presentation;
 import br.com.medclinic.application.AccessDenied;
 import br.com.medclinic.application.ProfessionalRegistrationService;
 import br.com.medclinic.application.ProfessionalDirectoryService;
+import br.com.medclinic.application.ProfessionalInvitationService;
+import br.com.medclinic.application.ProfessionalStatusService;
 import br.com.medclinic.application.ProfessionalStore;
 import br.com.medclinic.domain.Professional;
 import br.com.medclinic.domain.RuleViolation;
@@ -23,11 +25,16 @@ public class ProfessionalController {
     private final ProfessionalStore store;
     private final ProfessionalRegistrationService registration;
     private final ProfessionalDirectoryService directory;
+    private final ProfessionalStatusService statusService;
+    private final ProfessionalInvitationService invitations;
 
-    public ProfessionalController(ProfessionalStore store, ProfessionalRegistrationService registration, ProfessionalDirectoryService directory) {
+    public ProfessionalController(ProfessionalStore store, ProfessionalRegistrationService registration, ProfessionalDirectoryService directory,
+            ProfessionalStatusService statusService, ProfessionalInvitationService invitations) {
         this.store = store;
         this.registration = registration;
         this.directory = directory;
+        this.statusService = statusService;
+        this.invitations = invitations;
     }
 
     @GetMapping("/profissionais")
@@ -122,11 +129,44 @@ public class ProfessionalController {
     @GetMapping("/profissionais/{id}")
     String detail(@PathVariable UUID id, Authentication auth, Model model) {
         manager(auth);
+        detailModel(id, model);
+        return "professional";
+    }
+
+    @PostMapping("/profissionais/{id}/status")
+    String status(@PathVariable UUID id, @RequestParam long version, @RequestParam String target,
+            Authentication auth, Model model, HttpServletResponse response) {
+        manager(auth);
+        try {
+            statusService.change(WebSupport.actor(auth), id, version, target);
+            return "redirect:/profissionais/" + id;
+        } catch (RuleViolation error) {
+            response.setStatus(422);
+            detailModel(id, model);
+            model.addAttribute("actionError", error.getMessage());
+            return "professional";
+        }
+    }
+
+    @PostMapping("/profissionais/{id}/convite")
+    String resend(@PathVariable UUID id, Authentication auth, Model model, HttpServletResponse response) {
+        manager(auth);
+        try {
+            invitations.issue(WebSupport.actor(auth), id);
+            return "redirect:/profissionais/" + id;
+        } catch (RuleViolation error) {
+            response.setStatus(422);
+            detailModel(id, model);
+            model.addAttribute("actionError", error.getMessage());
+            return "professional";
+        }
+    }
+
+    private void detailModel(UUID id, Model model) {
         Professional p = store.find(id).orElseThrow();
         model.addAttribute("p", p);
         model.addAttribute("invite", store.latestInvite(id).orElse(null));
         model.addAttribute("events", store.events(id));
-        return "professional";
     }
 
     private void manager(Authentication auth) {
