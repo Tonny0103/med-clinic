@@ -3,7 +3,7 @@
 <body><main id="conteudo"><h1>Definir senha de acesso</h1>
 <div th:if="${!valid}" class="alert" role="alert"><p>Este convite é inválido ou expirado. Peça um novo convite à gerência.</p><a href="/login">Ir para entrada</a></div>
 <form th:if="${valid}" th:action="@{/convites/{token}(token=${token})}" method="post" class="card">
-<p>Use uma senha de 12 a 72 caracteres. O convite pode ser usado apenas uma vez.</p>
-<div><label for="password">Nova senha *</label><input id="password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required aria-describedby="password-error"><p id="password-error" class="field-error" th:if="${errors.containsKey('password')}" th:text="${errors.get('password')}"></p></div>
+<p id="password-hint">Use uma senha de 12 a 72 caracteres. O convite pode ser usado apenas uma vez.</p>
+<div><label for="password">Nova senha *</label><input id="password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required th:attr="aria-invalid=${errors.containsKey('password')},aria-describedby=${errors.containsKey('password') ? 'password-hint password-error' : 'password-hint'}"><p id="password-error" class="field-error" th:if="${errors.containsKey('password')}" th:text="${errors.get('password')}"></p></div>
 <div><label for="confirmation">Confirmar senha *</label><input id="confirmation" name="confirmation" type="password" minlength="12" maxlength="72" autocomplete="new-password" required></div>
 <button>Definir senha</button></form></main></body></html>
