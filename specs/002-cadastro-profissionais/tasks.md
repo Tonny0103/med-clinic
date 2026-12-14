@@ -11,7 +11,7 @@
 **Objetivo**: Preparar o envio de convites sem criar um serviço separado.
 
 - [X] T001 Adicionar dependência de e-mail e configuração externa de SMTP, remetente e URL pública em `pom.xml` e `src/main/resources/application.yml`, sem segredos versionados.
-- [ ] T002 [P] Preparar caixa SMTP de captura para a demonstração em `compose.mail-test.yaml`, `ops/New-DemoEnvironment.ps1` e `ops/init-env.sh`, usando apenas endereços e profissionais fictícios.
+- [X] T002 [P] Preparar caixa SMTP de captura para a demonstração em `compose.mail-test.yaml`, `ops/New-DemoEnvironment.ps1` e `ops/init-env.sh`, usando apenas endereços e profissionais fictícios.
 
 ## Fase 2: Base comum
 
