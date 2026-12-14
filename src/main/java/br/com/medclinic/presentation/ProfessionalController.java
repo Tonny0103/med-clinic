@@ -1,0 +1,76 @@
+package br.com.medclinic.presentation;
+
+import br.com.medclinic.application.AccessDenied;
+import br.com.medclinic.application.ProfessionalRegistrationService;
+import br.com.medclinic.application.ProfessionalStore;
+import br.com.medclinic.domain.Professional;
+import br.com.medclinic.domain.RuleViolation;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+public class ProfessionalController {
+    private final ProfessionalStore store;
+    private final ProfessionalRegistrationService registration;
+
+    public ProfessionalController(ProfessionalStore store, ProfessionalRegistrationService registration) {
+        this.store = store;
+        this.registration = registration;
+    }
+
+    @GetMapping("/profissionais/novo")
+    String newForm(Authentication auth, Model model) {
+        manager(auth);
+        model.addAttribute("form", Map.of("role", "SECRETARIO"));
+        model.addAttribute("errors", Map.of());
+        model.addAttribute("editing", false);
+        return "professional-form";
+    }
+
+    @PostMapping("/profissionais")
+    String create(@RequestParam Map<String, String> form, Authentication auth, Model model, HttpServletResponse response) {
+        manager(auth);
+        try {
+            Professional p = new Professional();
+            p.name = form.getOrDefault("name", "");
+            p.cpf = form.getOrDefault("cpf", "");
+            p.email = form.getOrDefault("email", "");
+            p.phone = form.getOrDefault("phone", "");
+            p.role = form.getOrDefault("role", "");
+            p.crm = form.getOrDefault("crm", "");
+            p.crmUf = form.getOrDefault("crmUf", "");
+            p.specialty = form.getOrDefault("specialty", "");
+            Professional created = registration.create(WebSupport.actor(auth), p);
+            return "redirect:/profissionais/" + created.id;
+        } catch (RuleViolation error) {
+            response.setStatus(422);
+            model.addAttribute("form", new HashMap<>(form));
+            model.addAttribute("errors", Map.of(error.field, error.getMessage()));
+            model.addAttribute("editing", false);
+            return "professional-form";
+        }
+    }
+
+    @GetMapping("/profissionais/{id}")
+    String detail(@PathVariable UUID id, Authentication auth, Model model) {
+        manager(auth);
+        Professional p = store.find(id).orElseThrow();
+        model.addAttribute("p", p);
+        model.addAttribute("invite", store.latestInvite(id).orElse(null));
+        model.addAttribute("events", store.events(id));
+        return "professional";
+    }
+
+    private void manager(Authentication auth) {
+        if (!WebSupport.actor(auth).isManager()) throw new AccessDenied();
+    }
+}
