@@ -1,6 +1,7 @@
 package br.com.medclinic.infrastructure;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import br.com.medclinic.application.Actor;
 import br.com.medclinic.application.ProfessionalInvitationService;
@@ -12,6 +13,8 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -22,6 +25,8 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest(properties = "clinic.manager-password=test-manager-password")
 @ActiveProfiles("test")
 @Import(ProfessionalStatusTest.MailConfig.class)
+@org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc(
+        print = org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint.NONE)
 class ProfessionalStatusTest {
     private static final Actor MANAGER = new Actor("gerente", "GERENTE");
     @Autowired ProfessionalRegistrationService registration;
@@ -29,6 +34,7 @@ class ProfessionalStatusTest {
     @Autowired ProfessionalInvitationService invitations;
     @Autowired ProfessionalStore store;
     @Autowired MailCapture mail;
+    @Autowired MockMvc web;
 
     @Test
     void inactiveProfessionalRetainsHistoryAndCannotAcceptInvite() {
@@ -54,6 +60,33 @@ class ProfessionalStatusTest {
         assertThat(store.find(p.id).orElseThrow().status).isEqualTo("ATIVO");
         assertThat(store.latestInvite(p.id)).get().extracting(ProfessionalStore.Invite::deliveryStatus)
                 .isEqualTo("ENVIADO");
+    }
+
+    @Test
+    void existingSessionStopsAfterInactivationAndOldPasswordCannotLogin() throws Exception {
+        Professional p = create();
+        invitations.accept(mail.token(), "SenhaFicticia123!");
+        Professional active = store.find(p.id).orElseThrow();
+        MockHttpSession session = (MockHttpSession) web.perform(
+                org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders
+                        .formLogin("/login").user(active.email).password("SenhaFicticia123!"))
+                .andExpect(org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
+                        .authenticated())
+                .andReturn().getRequest().getSession(false);
+        status.change(MANAGER, p.id, active.version, "INATIVO");
+        web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/").session(session))
+                .andExpect(status().isUnauthorized());
+        web.perform(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders
+                        .formLogin("/login").user(active.email).password("SenhaFicticia123!"))
+                .andExpect(org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers
+                        .unauthenticated());
+        web.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                        "/profissionais/" + p.id)
+                        .with(org.springframework.security.test.web.servlet.request
+                                .SecurityMockMvcRequestPostProcessors.user("gerente").roles("GERENTE"))
+                        .with(org.springframework.security.test.web.servlet.request
+                                .SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(status().isMethodNotAllowed());
     }
 
     private Professional create() {
