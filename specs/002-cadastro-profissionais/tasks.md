@@ -59,7 +59,7 @@
 
 **Teste independente**: Inativar profissional conectado em outra sessão, confirmar bloqueio na próxima ação, reativar o mesmo ID e consultar os eventos.
 
-- [ ] T018 [P] [US3] Escrever e executar primeiro testes de inativação com sessão aberta, convite de inativo recusado, reativação com/sem senha, preservação do ID e histórico, e negação de ações por Médico/Secretário em `src/test/java/br/com/medclinic/infrastructure/ProfessionalStatusTest.java`; observar falha antes da implementação.
+- [X] T018 [P] [US3] Escrever e executar primeiro testes de inativação com sessão aberta, convite de inativo recusado, reativação com/sem senha, preservação do ID e histórico, e negação de ações por Médico/Secretário em `src/test/java/br/com/medclinic/infrastructure/ProfessionalStatusTest.java`; observar falha antes da implementação.
 - [ ] T019 [US3] Implementar transições `ATIVO` ↔ `INATIVO` com versão, revisão de acesso, invalidação de convites pendentes, evento na mesma transação e novo convite se reativado sem senha em `src/main/java/br/com/medclinic/application/ProfessionalStatusService.java`.
 - [ ] T020 [US3] Adicionar ações gerenciais de inativar, reativar e reenviar convite com CSRF em `src/main/java/br/com/medclinic/presentation/ProfessionalController.java` e `src/main/resources/templates/professional.html`; exibir status e `PENDENTE`/`ENVIADO`/`FALHOU` sem afirmar entrega final.
 - [ ] T021 [US3] Integrar transições ao bloqueio de sessão e convite em `src/main/java/br/com/medclinic/infrastructure/ProfessionalSessionGuard.java` e `src/main/java/br/com/medclinic/application/ProfessionalInvitationService.java`; concluir os testes de T018 e confirmar que nenhuma rota exclui profissionais.
