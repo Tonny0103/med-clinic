@@ -48,7 +48,7 @@
 
 - [X] T014 [P] [US2] Escrever e executar primeiro testes de busca parcial normalizada, filtros combinados, edição, conflito de versão, unicidade na edição, mudança de perfil e troca de e-mail com sessão anterior inválida em `src/test/java/br/com/medclinic/infrastructure/ProfessionalDirectoryTest.java`; observar falha antes das mudanças.
 - [X] T015 [US2] Adicionar consultas paginadas por nome normalizado, perfil e status e atualização com versão esperada em `src/main/java/br/com/medclinic/infrastructure/JdbcProfessionalStore.java`, mantendo índices e unicidade de inativos.
-- [ ] T016 [US2] Implementar busca e edição com evento transacional, revalidação de CRM/UF para Médico, limpeza de campos médicos ao virar Secretário, revisão de acesso ao trocar perfil/e-mail e convite novo ao trocar e-mail em `src/main/java/br/com/medclinic/application/ProfessionalDirectoryService.java`.
+- [X] T016 [US2] Implementar busca e edição com evento transacional, revalidação de CRM/UF para Médico, limpeza de campos médicos ao virar Secretário, revisão de acesso ao trocar perfil/e-mail e convite novo ao trocar e-mail em `src/main/java/br/com/medclinic/application/ProfessionalDirectoryService.java`.
 - [ ] T017 [US2] Criar lista, filtros combináveis, estado vazio, formulário de edição com versão e histórico administrativo em `src/main/java/br/com/medclinic/presentation/ProfessionalController.java`, `src/main/resources/templates/professionals.html`, `src/main/resources/templates/professional-form.html` e `src/main/resources/templates/professional.html`; concluir os testes de T014.
 
 **Marco**: História 2 demonstrável com ficha e auditoria preservadas; e-mail antigo perde acesso.

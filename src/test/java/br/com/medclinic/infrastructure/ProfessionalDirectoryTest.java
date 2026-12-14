@@ -61,7 +61,7 @@ class ProfessionalDirectoryTest {
     private Professional create(String role) {
         Professional p = new Professional();
         p.name = "Mária Exemplo";
-        p.cpf = "00000000191";
+        p.cpf = "MEDICO".equals(role) ? "00000000191" : "00000001082";
         p.email = "p-" + UUID.randomUUID() + "@exemplo.test";
         p.role = role;
         if ("MEDICO".equals(role)) {
